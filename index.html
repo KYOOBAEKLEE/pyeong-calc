@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평수 계산기 · ㎡ 평 변환, 전용면적 공급면적 (34평형 전용 몇 ㎡?)</title>
+<meta name="description" content="제곱미터를 평으로, 평을 제곱미터로 바로 변환합니다. 1평 = 3.3058㎡ 정확값, 전용 84㎡는 몇 평형인지 전용률로 공급면적까지 계산하세요.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/pyeong-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="평수 계산기 — ㎡ ↔ 평, 전용·공급면적">
+<meta property="og:description" content="전용 84㎡는 몇 평? 34평형 전용은 몇 ㎡? 바로 계산합니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/pyeong-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>평수 계산기 (㎡ ↔ 평, 전용·공급면적)</h1>
+<p class="sub">제곱미터를 평으로, 평을 제곱미터로 바로 바꿉니다. 전용면적만 알 때 "몇 평형"인지, 34평형이 실제로 전용 몇 ㎡인지도 전용률로 추정해 보여줍니다. 1평 = 400/121㎡(약 3.3058㎡) 정확값으로 계산합니다.</p>
+
+<section class="card" aria-label="평수 변환">
+  <div class="row">
+    <div><label for="m2">제곱미터 (㎡)</label><input id="m2" type="number" inputmode="decimal" min="0" step="0.01" value="84"></div>
+    <div><label for="py">평</label><input id="py" type="number" inputmode="decimal" min="0" step="0.01"></div>
+  </div>
+  <p class="sub">한쪽에 입력하면 다른 쪽이 자동으로 바뀝니다.</p>
+</section>
+
+<section class="card" aria-label="전용면적 공급면적 추정">
+  <h2 style="margin-top:0">전용면적 ↔ 공급면적(평형) 추정</h2>
+  <div class="row">
+    <div><label for="mode">아는 값</label><select id="mode"><option value="ex">전용면적 (㎡)</option><option value="sp">평형 (공급, 평)</option></select></div>
+    <div><label for="val" id="valLabel">전용면적 (㎡)</label><input id="val" type="number" inputmode="decimal" min="0" step="0.01" value="84"></div>
+  </div>
+  <label for="ratio">전용률 (%)</label><input id="ratio" type="number" inputmode="decimal" min="50" max="100" step="1" value="75">
+  <p class="sub">전용률은 단지마다 다릅니다. 아파트는 대개 70~80%대, 오피스텔은 50% 안팎입니다(가정). 정확한 값은 분양공고나 건축물대장의 전용·공용면적으로 확인하세요.</p>
+  <table id="out"></table>
+</section>
+
+<article>
+<a class="next" href="/savings-calc/">내 집 마련 자금 모으기 → 예금·적금 이자 계산기 (세후)</a>
+
+<h2>1평은 정확히 몇 제곱미터인가</h2>
+<p>1평은 가로세로 6자(尺)인 정사각형 넓이입니다. 1자를 10/33m로 정한 옛 척관법에 따라 1평 = (60/33)² = 400/121㎡, 소수로는 약 3.305785㎡입니다. 거꾸로 1㎡는 121/400 = 0.3025평입니다. 그래서 ㎡를 평으로 바꿀 때는 0.3025를 곱하고, 평을 ㎡로 바꿀 때는 3.3058을 곱하면 됩니다.</p>
+<p>흔히 3.3으로 어림하는데, 면적이 커질수록 오차가 커집니다. 30평을 3.3으로 곱하면 99㎡지만 정확한 값은 99.17㎡로 0.17㎡ 차이가 나고, 100평이면 0.58㎡까지 벌어집니다. 이 계산기는 어림값 대신 400/121을 그대로 씁니다.</p>
+<p>참고로 평은 법정 계량 단위가 아닙니다. 「계량에 관한 법률」에 따라 계약서, 등기부, 건축물대장, 분양공고, 부동산 광고는 ㎡로 적어야 하고, 평은 일상 대화에서만 쓰는 관행 단위입니다.</p>
+
+<h2>전용면적, 공급면적, 계약면적, 서비스면적</h2>
+<table>
+<tr><th>면적</th><th>무엇이 들어가나</th></tr>
+<tr><td>전용면적</td><td>현관문 안쪽, 우리 집만 쓰는 공간(방·거실·주방·욕실)</td></tr>
+<tr><td>주거공용면적</td><td>계단, 복도, 엘리베이터 홀처럼 같은 동 주민이 함께 쓰는 공간</td></tr>
+<tr><td>공급면적</td><td>전용면적 + 주거공용면적. 흔히 말하는 "34평형"의 기준</td></tr>
+<tr><td>기타공용면적</td><td>관리사무소, 지하주차장, 경로당 등 단지 공용시설</td></tr>
+<tr><td>계약면적</td><td>공급면적 + 기타공용면적</td></tr>
+<tr><td>서비스면적</td><td>발코니(베란다). 위 면적 어디에도 들어가지 않음</td></tr>
+</table>
+<p>그래서 같은 "34평형"이라도 실제로 쓰는 전용면적은 단지마다 다릅니다. 전용률(전용면적 ÷ 공급면적)이 높을수록 같은 평형에서 집 안이 넓습니다. 최근 아파트는 발코니 확장이 일반적이라 실제 체감 면적은 전용면적보다 넓은 경우가 많습니다.</p>
+
+<h2>자주 보는 전용면적 평수표</h2>
+<p>전용률 75%를 가정해 공급면적(평형)을 추정한 값입니다. 실제 평형 표기는 단지에 따라 1~2평 다를 수 있습니다.</p>
+<table id="chart">
+<tr><th>전용면적</th><th>전용 평</th><th>공급(추정)</th></tr>
+<tr><td>39㎡</td><td>11.8평</td><td>약 15.73평</td></tr>
+<tr><td>49㎡</td><td>14.82평</td><td>약 19.76평</td></tr>
+<tr><td>59㎡</td><td>17.85평</td><td>약 23.8평 (24평형)</td></tr>
+<tr><td>74㎡</td><td>22.39평</td><td>약 29.85평 (30평형)</td></tr>
+<tr><td>84㎡</td><td>25.41평</td><td>약 33.88평 (34평형)</td></tr>
+<tr><td>102㎡</td><td>30.86평</td><td>약 41.14평</td></tr>
+<tr><td>114㎡</td><td>34.49평</td><td>약 45.98평</td></tr>
+<tr><td>135㎡</td><td>40.84평</td><td>약 54.45평</td></tr>
+</table>
+
+<h2>계산 예시</h2>
+<h3>예시 1. 전용 84㎡는 몇 평?</h3>
+<p>84 × 0.3025 = 25.41평입니다. 전용률 75%라면 공급면적은 84 ÷ 0.75 = 112㎡ = 33.88평이라 "34평형"으로 부릅니다. 84㎡가 '국민평형'으로 불리는 이유는 주택법상 국민주택규모가 전용 85㎡ 이하이기 때문입니다(85㎡ = 25.71평).</p>
+<h3>예시 2. 24평형 아파트 전용면적은?</h3>
+<p>공급 24평 = 24 × 3.3058 = 79.34㎡이고, 전용률 75%면 전용은 약 59.5㎡입니다. 분양공고의 "59㎡ 타입"이 대개 24평형에 해당합니다.</p>
+<h3>예시 3. 원룸 20㎡는 몇 평?</h3>
+<p>20 × 0.3025 = 6.05평입니다. 오피스텔·원룸 광고의 면적이 전용인지 계약면적인지 꼭 확인하세요. 오피스텔은 계약면적 기준으로 표기하는 경우가 많아 전용률이 50% 안팎까지 떨어지기도 합니다(가정).</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>평당 가격은 어떤 면적으로 나누나요?</h3>
+<p>부동산 시세의 "평당가"는 보통 공급면적 기준입니다. 전용면적 기준으로 나누면 평당가가 더 높게 나오니, 비교할 때 기준을 맞춰야 합니다.</p>
+<h3>발코니 확장하면 전용면적이 늘어나나요?</h3>
+<p>아닙니다. 발코니는 서비스면적이라 확장해도 등기부·건축물대장의 전용면적은 그대로입니다. 체감 면적만 넓어집니다.</p>
+<h3>등기부등본에 나온 면적은 무엇인가요?</h3>
+<p>집합건물 등기부의 "전유부분 건물의 표시"에 적힌 면적이 전용면적입니다. 이 값을 위 계산기에 넣으면 평수를 알 수 있습니다.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-06)<br>
+· 1평 = 400/121㎡ ≈ 3.305785㎡ (척관법 1자 = 10/33m에서 계산)<br>
+· 법정 단위 ㎡: <a href="https://www.law.go.kr/법령/계량에관한법률">계량에 관한 법률</a><br>
+· 국민주택규모 전용 85㎡ 이하: <a href="https://www.law.go.kr/법령/주택법/제2조">주택법 제2조</a><br>
+· 전용률 70~80%는 일반적인 아파트 범위로 잡은 가정값입니다.
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/salary-calc/">대출 상환 전에 월급부터 → 연봉 실수령액 계산기 (2027 요율)</a>
+<a class="next" href="/severance-calc/">퇴직금 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<footer>
+  이 계산기는 참고용입니다. 전용률과 평형 표기는 단지·건물마다 다르므로 계약 전 분양공고, 건축물대장, 등기부등본의 ㎡ 값을 확인하세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/pyeong-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="pyeong.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var n = function (x) { return x.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); };
+$('m2').addEventListener('input', function () { var v = +this.value; $('py').value = v > 0 ? m2ToPy(v) : ''; });
+$('py').addEventListener('input', function () { var v = +this.value; $('m2').value = v > 0 ? pyToM2(v) : ''; });
+$('py').value = m2ToPy(+$('m2').value);
+function render() {
+  var mode = $('mode').value, v = Math.max(0, +$('val').value || 0), ratio = Math.min(100, Math.max(1, +$('ratio').value || 75)), rows;
+  $('valLabel').textContent = mode === 'ex' ? '전용면적 (㎡)' : '평형 (공급, 평)';
+  if (mode === 'ex') { var f = fromExclusive(v, ratio); rows = [['전용면적', n(v) + '㎡ = ' + n(f.exPy) + '평'], ['공급면적(추정)', n(f.supplyM2) + '㎡'], ['평형(추정)', '약 ' + n(f.supplyPy) + '평형', 1]]; }
+  else { var g = fromSupplyPy(v, ratio); rows = [['공급면적', n(g.supplyM2) + '㎡'], ['전용면적(추정)', n(g.exM2) + '㎡', 1], ['전용 평', n(g.exPy) + '평']]; }
+  $('out').innerHTML = rows.map(function (x) { return '<tr' + (x[2] ? ' class="big"' : '') + '><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('');
+}
+['mode', 'val', 'ratio'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
